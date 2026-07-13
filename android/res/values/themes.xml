@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+
+	<!-- splascreen theme -->
+    <style name="AppTheme">
+	
+		<!-- after fix https://bugreports.qt.io/browse/QTBUG-135808 ==> Qt 6.9.3 -->
+		<item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+
+		<!-- <item name="android:windowBackground">@drawable/splash</item> -->
+		<item name="android:windowBackground">#000000</item>
+		<item name="android:windowSplashScreenBackground">#FFFFFF</item>
+
+		<!-- to prevent application icon to show up during splash screen -->
+		<item name="android:windowDisablePreview">true</item>
+		<item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+
+		<!-- hides statusbar and notification bar -->
+		<!-- <item name="android:windowNoTitle">true</item> -->
+		<!-- <item name="android:windowActionBar">false</item> -->
+		
+		<!-- sets app as fullscreen -->
+        <!-- <item name="android:windowFullscreen">true</item> -->
+		
+		<!-- turn off splash transparency -->
+		<item name="android:windowIsTranslucent">false</item>
+
+    </style>
+
+</resources>

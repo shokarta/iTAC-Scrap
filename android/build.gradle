@@ -1,0 +1,114 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.8.0'							// Notice the 8.8 version here, not sure why but seems we always need to be one version less than what we updated
+	}
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+apply plugin: qtGradlePluginType
+apply plugin: 'com.android.application'
+
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    implementation 'androidx.core:core:1.13.1'
+	implementation 'androidx.core:core-splashscreen:1.0.1'							// to manage splash screen for andoid bellow 12
+}
+
+android {
+    /*******************************************************
+     * The following variables:
+     * - androidBuildToolsVersion,
+     * - androidCompileSdkVersion
+     * - qtAndroidDir - holds the path to qt android files
+     *                   needed to build any Qt application
+     *                   on Android.
+     * - qtGradlePluginType - whether to build an app or a library
+     *
+     * are defined in gradle.properties file. This file is
+     * updated by QtCreator and androiddeployqt tools.
+     * Changing them manually might break the compilation!
+     *******************************************************/
+
+    namespace = androidPackageName
+    compileSdkVersion = androidCompileSdkVersion
+    buildToolsVersion = androidBuildToolsVersion
+    ndkVersion = androidNdkVersion
+
+	packagingOptions {
+        jniLibs {
+			//useLegacyPackaging = true				// Extract native libraries from the APK - https://bugreports.qt.io/browse/QTBUG-134093
+            keepDebugSymbols += '**/*.so'			// unstripped version
+        }    
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = [qtAndroidDir + '/src', 'src', 'java']
+            aidl.srcDirs = [qtAndroidDir + '/src', 'src', 'aidl']
+            res.srcDirs = [qtAndroidDir + '/res', 'res']
+            resources.srcDirs = ['resources']
+            renderscript.srcDirs = ['src']
+            assets.srcDirs = ['assets']
+            jniLibs.srcDirs = ['libs']
+       }
+    }
+
+    tasks.withType(JavaCompile) {
+        options.incremental = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+		incremental = true
+    }
+
+    lintOptions {
+        abortOnError = false
+    }
+
+    // Do not compress Qt binary resources file
+    aaptOptions {
+        noCompress = 'rcc'
+    }
+
+    defaultConfig {
+        resConfig "en"
+        minSdkVersion = qtMinSdkVersion
+        targetSdkVersion = qtTargetSdkVersion
+        ndk.abiFilters = qtTargetAbiList.split(",")
+		ndk.debugSymbolLevel = "FULL"
+    }
+	
+	buildTypes {
+		debug {
+			ndk {
+				debugSymbolLevel = "FULL"
+			}
+			firebaseCrashlytics {
+				// Enable processing and uploading of native symbols to Crashlytics servers. By default, this is disabled to improve build speeds. This flag must be enabled to see properly-symbolicated native stack traces in the Crashlytics dashboard.
+				nativeSymbolUploadEnabled = false
+			}
+		}
+		release {
+			ndk {
+				debugSymbolLevel = "FULL"
+			}
+			firebaseCrashlytics {
+				// Enable processing and uploading of native symbols to Crashlytics servers. By default, this is disabled to improve build speeds. This flag must be enabled to see properly-symbolicated native stack traces in the Crashlytics dashboard.
+				nativeSymbolUploadEnabled = true
+			}
+		}
+	}
+}
